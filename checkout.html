@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Mithe Bangla</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <img src="assets/logo.png" alt="Mithe Bangla Logo" class="logo">
+                    <span class="brand-name">Mithe Bangla</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="products.html" class="nav-link">Products</a></li>
+                    <li><a href="about.html" class="nav-link">About Us</a></li>
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-icons">
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="Search products...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="cart-icon" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                    <div class="user-icon" onclick="toggleUserMenu()">
+                        <i class="fas fa-user"></i>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" onclick="showLogin()">Login</a>
+                            <a href="#" onclick="showRegister()">Register</a>
+                            <a href="#" onclick="logout()" style="display:none;" id="logoutBtn">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Checkout</h1>
+            <p>Complete your order securely with Cash on Delivery</p>
+        </div>
+    </section>
+
+    <!-- Checkout Section -->
+    <section class="checkout-page">
+        <div class="container">
+            <div class="checkout-content" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: start;">
+                <!-- Delivery Information -->
+                <div class="checkout-section">
+                    <h3>Delivery Information</h3>
+                    <form id="checkoutForm" onsubmit="handleCheckout(event)">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <input type="text" id="firstName" placeholder="First Name" required>
+                            <input type="text" id="lastName" placeholder="Last Name" required>
+                        </div>
+                        <input type="email" id="email" placeholder="Email Address" required>
+                        <input type="tel" id="phone" placeholder="Phone Number" required>
+                        <textarea id="address" placeholder="Delivery Address" rows="3" required></textarea>
+                        <input type="text" id="city" placeholder="City" required>
+                        <input type="text" id="postalCode" placeholder="Postal Code" required>
+
+                        <h3>Payment Method</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="paymentMethod" value="cod" checked>
+                                <span>💵 Cash on Delivery</span>
+                            </label>
+                            <p style="margin-left: 1.5rem; color: #666; font-size: 0.9rem;">
+                                Pay when you receive your order. Additional BDT 10 handling fee.
+                            </p>
+                        </div>
+
+                        <h3>Promo Code (Optional)</h3>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                            <input type="text" id="promoCode" placeholder="Enter promo code">
+                            <button type="button" id="promoApplyBtn" class="btn btn-primary">Apply</button>
+                        </div>
+                        <div id="promoResult"></div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.1rem; font-weight: bold;">
+                            Place Order
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="checkout-section">
+                    <h3>Order Summary</h3>
+                    <div class="order-summary">
+                        <div id="orderItems"></div>
+                        <hr style="margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Subtotal:</span>
+                            <span id="subtotalAmount">BDT 0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Shipping:</span>
+                            <span id="shippingAmount">BDT 120</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Cash on Delivery Fee:</span>
+                            <span>BDT 10</span>
+                        </div>
+                        <div id="discountRow" style="display: none; justify-content: space-between; margin-bottom: 0.5rem; color: #28a745;">
+                            <span>Discount:</span>
+                            <span id="discountAmount">-BDT 0</span>
+                        </div>
+                        <hr style="margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+                            <span>Total:</span>
+                            <span id="finalTotal">BDT 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Mithe Bangla</h3>
+                    <p>Premium dairy products, traditional sweets & fresh mangoes</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Categories</h3>
+                    <ul>
+                        <li><a href="#" onclick="filterByCategory('dairy')">Dairy Products</a></li>
+                        <li><a href="#" onclick="filterByCategory('sweets')">Traditional Sweets</a></li>
+                        <li><a href="#" onclick="filterByCategory('mangoes')">Fresh Mangoes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Mithe Bangla. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- App Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/checkout.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/promotions.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        // Initialize summary and promo interaction on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // If not logged in, redirect via proceedToCheckout to enforce login
+            if (typeof currentUser === 'undefined' || !currentUser) {
+                showMessage('Please login to proceed with checkout', 'error');
+                showLogin();
+            }
+
+            const orderItems = document.getElementById('orderItems');
+            const subtotalAmount = document.getElementById('subtotalAmount');
+            const shippingAmount = document.getElementById('shippingAmount');
+            const finalTotal = document.getElementById('finalTotal');
+            const promoApplyBtn = document.getElementById('promoApplyBtn');
+
+            const summary = cartFunctions.getCartSummary();
+            const totals = cartFunctions.getCartTotal();
+
+            if (orderItems) {
+                orderItems.innerHTML = summary.map(item => `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>${item.name} ${item.variant ? `(${item.variant})` : ''} x ${item.quantity}</span>
+                        <span>BDT ${item.subtotal.toFixed(0)}</span>
+                    </div>
+                `).join('');
+            }
+            if (subtotalAmount) subtotalAmount.textContent = `BDT ${totals.subtotal.toFixed(0)}`;
+            if (shippingAmount) shippingAmount.textContent = `BDT ${totals.shipping}`;
+            if (finalTotal) finalTotal.textContent = `BDT ${(totals.total + 10).toFixed(0)}`;
+
+            if (promoApplyBtn && typeof applyPromo === 'function') {
+                promoApplyBtn.addEventListener('click', applyPromo);
+            }
+
+            // Prefill user data
+            if (typeof currentUser !== 'undefined' && currentUser) {
+                db.collection('users').doc(currentUser.uid).get().then(doc => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        document.getElementById('email').value = userData.email || '';
+                        document.getElementById('phone').value = userData.phone || '';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
