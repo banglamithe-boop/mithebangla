@@ -2,6 +2,28 @@
 let cart = [];
 let cartModalOpen = false;
 
+// Google Sheets Integration
+const saveOrderToGoogleSheet = async (orderData) => {
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAym6jJC68Z-jf-SUYQIudkE3K6yLwmGVrFIHSWbxaQBCmIPjt4ttWxeHnMzAnwdFrQQ/exec";
+    
+    try {
+        const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(orderData)
+        });
+        
+        const result = await response.json();
+        console.log('Order saved to Google Sheet:', result);
+        return result;
+    } catch (error) {
+        console.error('Error saving order:', error);
+        throw error;
+    }
+};
+
 // Initialize cart from localStorage
 function initializeCart() {
     const savedCart = localStorage.getItem('cart');
@@ -109,6 +131,56 @@ function saveCart() {
     localStorage.setItem('cart', JSON.stringify(cart));
 }
 
+// Process Order and Save to Google Sheets
+async function processOrder(customerInfo = {}) {
+    if (cart.length === 0) {
+        showMessage('Your cart is empty!', 'error');
+        return false;
+    }
+
+    try {
+        const orderData = {
+            name: customerInfo.name || 'Customer',
+            email: customerInfo.email || 'no-email@example.com',
+            product: cart.map(item => `${item.name} (${item.variant || 'No Variant'})`).join(', '),
+            quantity: cart.reduce((total, item) => total + item.quantity, 0),
+            price: getCartTotal().total
+        };
+
+        const result = await saveOrderToGoogleSheet(orderData);
+        
+        if (result.result === 'success') {
+            showMessage('Order placed successfully! Data saved.', 'success');
+            clearCart();
+            return true;
+        } else {
+            showMessage('Order placed but data save failed: ' + result.message, 'warning');
+            return true;
+        }
+    } catch (error) {
+        showMessage('Order placed but data save failed. Please contact support.', 'warning');
+        console.error('Order processing error:', error);
+        return true;
+    }
+}
+
+// Simple Checkout Function (আপনি পরে improve করবেন)
+function checkout() {
+    // For now, we'll use dummy customer data
+    // আপনি পরে form দিয়ে real data নিতে পারবেন
+    const customerInfo = {
+        name: prompt('Enter your name:') || 'Unknown Customer',
+        email: prompt('Enter your email:') || 'unknown@example.com'
+    };
+
+    if (customerInfo.name === 'Unknown Customer') {
+        showMessage('Please provide your name to continue.', 'error');
+        return;
+    }
+
+    processOrder(customerInfo);
+}
+
 // Update cart UI
 function updateCartUI() {
     const cartCount = document.getElementById('cartCount');
@@ -158,6 +230,15 @@ function updateCartUI() {
                     </button>
                 </div>
             `).join('');
+
+            // Add Checkout Button
+            cartItems.innerHTML += `
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <button onclick="checkout()" style="background: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; width: 100%;">
+                        <i class="fas fa-shopping-bag"></i> Place Order
+                    </button>
+                </div>
+            `;
         }
         
         // Update totals
@@ -266,7 +347,9 @@ window.cartFunctions = {
     getCartTotal: getCartTotal,
     getCartSummary: getCartSummary,
     applyPromoCode: applyPromoCode,
-    toggleCart: toggleCart
+    toggleCart: toggleCart,
+    checkout: checkout,
+    processOrder: processOrder
 };
 
 // Initialize cart on page load
